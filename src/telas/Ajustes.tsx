@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState } from "react";
+import { repositorio } from "../dados";
+import { criarBackup, ErroBackup, lerBackup, nomeArquivoBackup } from "../dados/backup";
+import { useAviso } from "../componentes/Aviso";
+import { dataPassaporte, diasDesde, paraData } from "../logica/datas";
+import { entregarArquivo } from "../logica/arquivo";
+import { lerUltimoBackup, marcarBackup, type Tema } from "../logica/preferencias";
+
+export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
+  agora: Date;
+  tema: Tema;
+  onTema: (t: Tema) => void;
+  onDadosTrocados: () => void;
+}) {
+  const avisar = useAviso();
+  const arquivo = useRef<HTMLInputElement>(null);
+  const [ultimo, setUltimo] = useState(lerUltimoBackup);
+  const [persistente, setPersistente] = useState<boolean | null>(null);
+  const [erro, setErro] = useState("");
+
+  useEffect(() => { navigator.storage?.persisted?.().then(setPersistente); }, []);
+
+  async function exportar() {
+    setErro("");
+    try {
+      const texto = JSON.stringify(criarBackup(await repositorio.lerTudo()), null, 2);
+      const file = new File([texto], nomeArquivoBackup(), { type: "application/json" });
+      // No iPhone abre o menu de compartilhar (salvar em Arquivos / iCloud Drive); no computador, baixa.
+      const r = await entregarArquivo(file, "Backup do Gestão");
+      if (r === "cancelado") return;
+      marcarBackup();
+      setUltimo(lerUltimoBackup());
+      avisar(r === "baixado" ? "Backup baixado. Ele está na pasta Downloads." : "Backup salvo.");
+    } catch (e) {
+      console.error("Erro ao exportar o backup:", e);
+      setErro("Não consegui criar o backup. Tente de novo.");
+    }
+  }
+
+  async function importar(f: File | undefined) {
+    setErro("");
+    if (!f) return;
+    try {
+      const backup = lerBackup(await f.text());
+      const d = backup.dados;
+      const quando = backup.exportadoEm ? ` de ${dataPassaporte(paraData(new Date(backup.exportadoEm)))}` : "";
+      const ok = confirm(
+        `Importar o backup${quando}?\n\nTem ${d.dias.length} dias, ${d.metas.length} metas, ${d.rotina.length} horários de rotina, ${d.anotacoes.length} anotações, ${d.vendas.length} vendas, ${d.lancamentos.length} entradas e gastos, ${d.livros.length} livros, ${d.series.length} séries de treino e ${d.refeicoes.length} refeições.\n\nTudo que está neste aparelho agora será substituído.`,
+      );
+      if (!ok) return;
+      await repositorio.substituirTudo(d);
+      onDadosTrocados();
+      avisar("Backup importado.");
+    } catch (e) {
+      setErro(e instanceof ErroBackup ? e.message : "Não consegui ler este arquivo. Nada foi alterado.");
+    } finally {
+      if (arquivo.current) arquivo.current.value = "";
+    }
+  }
+
+  const dias = diasDesde(ultimo, agora);
+
+  return (
+    <main className="estreita">
+      <h1 className="titulo-tela">Ajustes</h1>
+
+      <div className="cabeca"><h2>Aparência</h2></div>
+      <div className="segmento" role="group" aria-label="Tema">
+        <button aria-pressed={tema === "escuro"} onClick={() => onTema("escuro")}>Escuro</button>
+        <button aria-pressed={tema === "claro"} onClick={() => onTema("claro")}>Claro</button>
+      </div>
+
+      <div className="cabeca"><h2>Backup</h2></div>
+      <div className="painel bloco">
+        <p>
+          {ultimo
+            ? <>Último backup: <strong>{dias === 0 ? "hoje" : dias === 1 ? "ontem" : `há ${dias} dias`}</strong> ({dataPassaporte(paraData(new Date(ultimo)))}).</>
+            : <>Você ainda <strong>não fez nenhum backup</strong>.</>}
+        </p>
+        <p className="aviso-dados">
+          Seus dados ficam só neste aparelho. O iPhone e o computador não se sincronizam sozinhos:
+          para levar os dados de um para o outro, exporte aqui e importe lá. Faça um backup toda semana.
+        </p>
+        <div className="botoes">
+          <button className="botao principal-btn largo" onClick={exportar}>Exportar backup</button>
+          <button className="botao largo" onClick={() => arquivo.current?.click()}>Importar backup</button>
+        </div>
+        <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => importar(e.target.files?.[0])} />
+        {erro && <p className="erro" role="alert">{erro}</p>}
+      </div>
+
+      <div className="cabeca"><h2>Sobre os dados</h2></div>
+      <div className="painel bloco">
+        <p>
+          {persistente === true && <>O navegador vai <strong>guardar os dados de forma permanente</strong>. </>}
+          {persistente === false && <>O navegador pode apagar os dados se o aparelho ficar sem espaço. No iPhone, use o app pela Tela de Início e faça backups. </>}
+          Se você apagar o app ou limpar os dados do navegador, os dados somem. O backup é a sua garantia.
+        </p>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T10:30:00-03:00",
+  "title": "Design System: Gestão",
+  "extensions": {
+    "colorMeta": {
+      "ink-green": { "role": "primary", "displayName": "Stamp Ink Green", "canonical": "#3ad17f", "tonalRamp": ["#062112", "#0b3a20", "#12592f", "#138a4b", "#22b064", "#3ad17f", "#86e3b0", "#d3f5e2"] },
+      "ink-green-paper": { "role": "primary", "displayName": "Stamp Ink Green (paper)", "canonical": "#138a4b", "tonalRamp": ["#062112", "#0b3a20", "#12592f", "#138a4b", "#22b064", "#3ad17f", "#86e3b0", "#d3f5e2"] },
+      "ink-on-green": { "role": "primary", "displayName": "Ink Shadow Green", "canonical": "#062112" },
+      "ink-wash": { "role": "primary", "displayName": "Ink Wash", "canonical": "rgba(58,209,127,0.10)" },
+      "guilloche-line": { "role": "primary", "displayName": "Guilloche Line", "canonical": "rgba(58,209,127,0.06)" },
+      "ground": { "role": "neutral", "displayName": "Night Ground (t0)", "canonical": "#0c0d0c", "tonalRamp": ["#0c0d0c", "#131513", "#171a18", "#202421", "#262a27", "#3a403c", "#5d6660", "#7c867f", "#a3ada6", "#f2f1ea"] },
+      "panel": { "role": "neutral", "displayName": "Passport Panel (t2)", "canonical": "#171a18" },
+      "panel-raised": { "role": "neutral", "displayName": "Raised Panel (t3)", "canonical": "#202421" },
+      "rule": { "role": "neutral", "displayName": "Panel Rule (t4)", "canonical": "#262a27" },
+      "rule-strong": { "role": "neutral", "displayName": "Strong Rule (t5)", "canonical": "#3a403c" },
+      "text-tertiary": { "role": "neutral", "displayName": "Tertiary Text (t7)", "canonical": "#7c867f" },
+      "text-secondary": { "role": "neutral", "displayName": "Secondary Text (t8)", "canonical": "#a3ada6" },
+      "text-primary": { "role": "neutral", "displayName": "Paper White (t9)", "canonical": "#f2f1ea" },
+      "paper-ground": { "role": "neutral", "displayName": "Pale Passport Paper (t0, light)", "canonical": "#f3f4ef", "tonalRamp": ["#f3f4ef", "#eceee7", "#ffffff", "#eef1ea", "#dfe3db", "#c3c9c0", "#8d968f", "#66706a", "#4f5852", "#121512"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Numeral", "purpose": "The single giant number on a screen (day of month on Hoje). 168px from 900px up." },
+      "display-count": { "displayName": "Display Count", "purpose": "Small scores in ink, such as the stamp tally 1/3." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles and the greeting." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Gestão with a green full stop; 26px in the desktop menu." },
+      "body": { "displayName": "Body", "purpose": "The one 17px reading and input size." },
+      "body-strong": { "displayName": "Body Strong", "purpose": "Goal titles in visa panels." },
+      "body-meta": { "displayName": "Body Meta", "purpose": "Subordinate detail and text buttons." },
+      "field-time": { "displayName": "Field Time", "purpose": "Routine times and the date line, tabular." },
+      "field-label": { "displayName": "Field Label", "purpose": "Passport-field labels in tracked caps." },
+      "field-label-small": { "displayName": "Field Label Small", "purpose": "Tab captions, the carimbar slot hint and the AGORA marker. Caps only." },
+      "stamp": { "displayName": "Stamp", "purpose": "FEITO on the stamp; type chips." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 10px 24px rgba(0,0,0,.35)", "purpose": "The floating Anotar pill." },
+      { "name": "toast", "value": "0 8px 20px rgba(0,0,0,.3)", "purpose": "The top confirmation toast." },
+      { "name": "now-halo", "value": "0 0 0 4px var(--tinta-fundo)", "purpose": "Ring around the agora marker on the routine ruler." },
+      { "name": "ink-bleed", "value": "0 0 0 6px var(--tinta-fundo)", "purpose": "Keyframed for 0.7s ease-out on a visa panel at the moment it is stamped, then gone." },
+      { "name": "stamp-double-ring", "value": "inset 0 0 0 3px var(--painel), inset 0 0 0 5px var(--tinta)", "purpose": "Inner second ring of the stamp." },
+      { "name": "frosted-bar", "value": "backdrop-filter: blur(18px) saturate(1.4) over ground at 88%", "purpose": "Phone tab bar only." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Every settle: progress fill (0.6s), ruler fill (0.6s), sheet (0.35s), toast (0.35s), count tick (0.4s)." },
+      { "name": "ease-stamp", "value": "cubic-bezier(.2,1.4,.4,1)", "purpose": "The stamp drop: 0.42s, scale 1.7 with 2px blur to 0.94 at 60% to 1, at a random -22deg to -6deg rotation." },
+      { "name": "ease-pop", "value": "cubic-bezier(.2,1.5,.4,1)", "purpose": "Routine check pop to 1.25 over 0.35s." },
+      { "name": "duration-press", "value": "150ms", "purpose": "Press scale on panels (0.985) and the Anotar pill (0.95)." },
+      { "name": "duration-fade", "value": "200ms-300ms", "purpose": "Color, border and theme cross-fades." },
+      { "name": "reduced-motion", "value": "animation-duration and transition-duration .01ms !important", "purpose": "Under prefers-reduced-motion everything appears in its final state; the stamp simply appears." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "0-899px", "purpose": "Single 560px column, bottom tab bar, centered Anotar pill, bottom sheet." },
+      { "name": "desktop", "value": "900px", "purpose": "232px side menu, two-column Hoje, 168px numeral, corner Anotar, centered dialog." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Visa Panel",
+      "kind": "custom",
+      "refersTo": "visa-panel",
+      "description": "A goal of the day as a passport visa field; the whole panel is tapped to stamp it.",
+      "html": "<button class=\"ds-visto\" aria-pressed=\"false\"><p>Estudar inglês 30 minutos</p><span class=\"ds-slot\">carimbar</span></button>",
+      "css": ".ds-visto { position: relative; width: 100%; min-height: 84px; padding: 16px 104px 16px 18px; display: flex; align-items: center; text-align: left; border-radius: 20px; border: 1px solid var(--borda, #262a27); color: var(--texto, #f2f1ea); background-color: var(--painel, #171a18); background-image: repeating-radial-gradient(circle at 108% 50%, transparent 0 9px, var(--guilhoche, rgba(58,209,127,.06)) 9px 10px); overflow: hidden; cursor: pointer; transition: border-color .3s, transform .15s; } .ds-visto p { margin: 0; font: 600 17px/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; } .ds-visto:hover { border-color: var(--t5, #3a403c); } .ds-visto:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-visto:active { transform: scale(.985); } .ds-slot { position: absolute; right: 16px; top: 50%; width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; border: 2px dashed var(--t5, #3a403c); display: grid; place-items: center; font: 700 11px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-3, #7c867f); }"
+    },
+    {
+      "name": "Stamped Visa",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "The completed state: a rotated circular ink stamp in the slot; drops in with the stamp easing.",
+      "html": "<button class=\"ds-visto-feito\" aria-pressed=\"true\"><p>Enviar proposta para o cliente</p><span class=\"ds-carimbo\">Feito<small>29·12</small></span></button>",
+      "css": ".ds-visto-feito { position: relative; width: 100%; min-height: 84px; padding: 16px 104px 16px 18px; display: flex; align-items: center; text-align: left; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--tinta, #3ad17f) 40%, var(--borda, #262a27)); color: var(--texto-2, #a3ada6); background-color: var(--painel, #171a18); background-image: repeating-radial-gradient(circle at 108% 50%, transparent 0 9px, var(--guilhoche, rgba(58,209,127,.06)) 9px 10px); overflow: hidden; cursor: pointer; transition: transform .15s; } .ds-visto-feito p { margin: 0; font: 600 17px/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; } .ds-visto-feito:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-visto-feito:active { transform: scale(.985); } .ds-carimbo { position: absolute; right: 14px; top: 50%; width: 76px; height: 76px; margin-top: -38px; border-radius: 50%; display: grid; place-content: center; text-align: center; border: 3px solid var(--tinta, #3ad17f); color: var(--tinta, #3ad17f); box-shadow: inset 0 0 0 3px var(--painel, #171a18), inset 0 0 0 5px var(--tinta, #3ad17f); background: var(--painel, #171a18); font: 700 13px/1.05 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .1em; text-transform: uppercase; transform: rotate(-14deg); animation: ds-cai .42s cubic-bezier(.2,1.4,.4,1) both; } .ds-carimbo small { display: block; font-size: 10px; letter-spacing: .06em; margin-top: 3px; } @keyframes ds-cai { 0% { opacity: 0; transform: rotate(-14deg) scale(1.7); filter: blur(2px); } 60% { opacity: 1; transform: rotate(-14deg) scale(.94); filter: blur(0); } 100% { opacity: 1; transform: rotate(-14deg) scale(1); } } @media (prefers-reduced-motion: reduce) { .ds-carimbo { animation: none; } }"
+    },
+    {
+      "name": "Routine Ruler",
+      "kind": "custom",
+      "refersTo": "routine-ruler",
+      "description": "Timed routine inside one panel; the agora row lifts one ramp step, past rows dim, the ink ruler fills to now.",
+      "html": "<ol class=\"ds-regua\"><li><button class=\"ds-item ds-passado ds-feito\"><time>08:15</time><span class=\"ds-marco\"></span><span class=\"ds-nome\">Café da manhã</span><span class=\"ds-bola\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></button></li><li><button class=\"ds-item ds-agora\"><time>09:00</time><span class=\"ds-marco\"></span><span class=\"ds-nome\">Trabalho focado<span class=\"ds-selo\">AGORA</span><small>Clientes e propostas</small></span><span class=\"ds-bola\"></span></button></li><li><button class=\"ds-item\"><time>12:30</time><span class=\"ds-marco\"></span><span class=\"ds-nome\">Almoço</span><span class=\"ds-bola\"></span></button></li></ol>",
+      "css": ".ds-regua { list-style: none; margin: 0; padding: 6px; background: var(--painel, #171a18); border: 1px solid var(--borda, #262a27); border-radius: 20px; } .ds-item { display: grid; grid-template-columns: 58px 14px 1fr 30px; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 12px; border: 0; border-radius: 14px; background: none; text-align: left; color: var(--texto, #f2f1ea); font: 400 17px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: background-color .3s; } .ds-item:hover { background: var(--t1, #131513); } .ds-item:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-item time { font: 700 15px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .06em; color: var(--texto-3, #7c867f); font-variant-numeric: tabular-nums; } .ds-nome small { display: block; color: var(--texto-3, #7c867f); font-size: 14px; } .ds-marco { display: grid; place-items: center; } .ds-marco::after { content: ''; width: 10px; height: 2px; border-radius: 2px; background: var(--t5, #3a403c); } .ds-passado .ds-marco::after { background: var(--tinta, #3ad17f); } .ds-passado .ds-nome, .ds-passado time { color: var(--texto-3, #7c867f); } .ds-agora { background: var(--painel-2, #202421); padding-block: 14px; } .ds-agora:hover { background: var(--painel-2, #202421); } .ds-agora time { color: var(--tinta, #3ad17f); } .ds-agora .ds-nome { font-weight: 650; } .ds-agora .ds-marco::after { width: 14px; height: 14px; border-radius: 50%; background: var(--fundo, #0c0d0c); border: 3px solid var(--tinta, #3ad17f); box-shadow: 0 0 0 4px var(--tinta-fundo, rgba(58,209,127,.10)); } .ds-selo { font: 700 11px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .12em; color: var(--tinta, #3ad17f); margin-left: 8px; vertical-align: 2px; } .ds-bola { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--t5, #3a403c); display: grid; place-items: center; } .ds-bola svg { width: 15px; height: 15px; stroke: var(--tinta-texto, #062112); stroke-width: 3.4; fill: none; } .ds-feito .ds-bola { background: var(--tinta, #3ad17f); border-color: var(--tinta, #3ad17f); }"
+    },
+    {
+      "name": "Anotar Pill",
+      "kind": "button",
+      "refersTo": "button-anotar",
+      "description": "The floating quick-capture action above the tab bar.",
+      "html": "<button class=\"ds-anotar\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Anotar</button>",
+      "css": ".ds-anotar { height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 99px; background: var(--tinta, #3ad17f); color: var(--tinta-texto, #062112); font: 700 17px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 10px 24px rgba(0,0,0,.35); cursor: pointer; transition: transform .15s; } .ds-anotar svg { width: 20px; height: 20px; } .ds-anotar:hover { filter: brightness(1.06); } .ds-anotar:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-anotar:active { transform: scale(.95); }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width confirm inside sheets (Guardar).",
+      "html": "<button class=\"ds-guardar\">Guardar</button>",
+      "css": ".ds-guardar { width: 100%; min-height: 56px; border: 0; border-radius: 16px; background: var(--tinta, #3ad17f); color: var(--tinta-texto, #062112); font: 700 17px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; cursor: pointer; transition: transform .15s, opacity .2s; } .ds-guardar:hover { filter: brightness(1.06); } .ds-guardar:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-guardar:active { transform: scale(.985); } .ds-guardar:disabled { opacity: .4; cursor: default; }"
+    },
+    {
+      "name": "Type Chips",
+      "kind": "chip",
+      "refersTo": "chip-type",
+      "description": "Equal-width radio chips in field caps (Ideia / Tarefa).",
+      "html": "<div class=\"ds-tipos\" role=\"radiogroup\"><button class=\"ds-tipo ds-ativo\" role=\"radio\" aria-checked=\"true\">Ideia</button><button class=\"ds-tipo\" role=\"radio\" aria-checked=\"false\">Tarefa</button></div>",
+      "css": ".ds-tipos { display: flex; gap: 8px; } .ds-tipo { flex: 1; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--borda, #262a27); background: var(--painel-2, #202421); color: var(--texto-2, #a3ada6); font: 700 13px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: border-color .2s, color .2s; } .ds-tipo:hover { border-color: var(--t5, #3a403c); } .ds-tipo:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-tipo.ds-ativo { border-color: var(--tinta, #3ad17f); color: var(--tinta, #3ad17f); background: var(--tinta-fundo, rgba(58,209,127,.10)); }"
+    },
+    {
+      "name": "Good Line Input",
+      "kind": "input",
+      "refersTo": "input-line",
+      "description": "Box-less underlined input inside a panel, labelled by a field label.",
+      "html": "<label class=\"ds-bom\"><span>O que vivi de bom hoje</span><input type=\"text\" placeholder=\"Uma coisa boa, mesmo pequena…\"></label>",
+      "css": ".ds-bom { display: block; padding: 18px; background: var(--painel, #171a18); border: 1px solid var(--borda, #262a27); border-radius: 20px; } .ds-bom span { display: block; margin-bottom: 10px; font: 700 12px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3, #7c867f); } .ds-bom input { width: 100%; min-height: 52px; padding: 13px 0; border: 0; border-bottom: 1.5px solid var(--t5, #3a403c); border-radius: 0; background: none; color: var(--texto, #f2f1ea); caret-color: var(--tinta, #3ad17f); font: 400 17px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; outline: none; transition: border-color .2s; } .ds-bom input:hover { border-bottom-color: var(--texto-3, #7c867f); } .ds-bom input:focus { border-bottom-color: var(--tinta, #3ad17f); } .ds-bom input::placeholder { color: var(--texto-3, #7c867f); }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Phone bottom navigation with a centered gap for the Anotar pill; becomes a side menu from 900px.",
+      "html": "<nav class=\"ds-menu\"><button class=\"ds-aba ds-ativa\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>Hoje</button><button class=\"ds-aba\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>Metas</button><span class=\"ds-vao\"></span><button class=\"ds-aba\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9h18M8 2v4M16 2v4\"/></svg>Rotina</button><button class=\"ds-aba\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/></svg>Ajustes</button></nav>",
+      "css": ".ds-menu { display: flex; justify-content: space-around; padding: 8px 6px; background: color-mix(in srgb, var(--fundo, #0c0d0c) 88%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid var(--borda, #262a27); } .ds-aba { flex: 1; max-width: 96px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: 0; border-radius: 14px; color: var(--texto-3, #7c867f); font: 700 11px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color .2s; } .ds-aba svg { width: 24px; height: 24px; } .ds-aba:hover { color: var(--texto-2, #a3ada6); } .ds-aba:focus-visible { outline: 2.5px solid var(--tinta, #3ad17f); outline-offset: 3px; } .ds-aba.ds-ativa { color: var(--tinta, #3ad17f); } .ds-vao { flex: 0 0 128px; }"
+    },
+    {
+      "name": "Progress Bar",
+      "kind": "custom",
+      "refersTo": "progress-bar",
+      "description": "Thin day progress with field-label captions beneath.",
+      "html": "<div class=\"ds-progresso\"><div class=\"ds-barra\" role=\"progressbar\" aria-valuenow=\"33\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span style=\"width:33%\"></span></div><p><span>Progresso do dia</span><span>4 de 12 · 33%</span></p></div>",
+      "css": ".ds-barra { height: 6px; border-radius: 9px; background: var(--t3, #202421); overflow: hidden; } .ds-barra span { display: block; height: 100%; background: var(--tinta, #3ad17f); border-radius: 9px; transition: width .6s cubic-bezier(.16,1,.3,1); } .ds-progresso p { margin: 8px 0 0; display: flex; justify-content: space-between; font: 700 12px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3, #7c867f); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Passport Page",
+    "overview": "The day is a page in a passport. Each of its three goals is a visa field with a fine security pattern and an empty stamp slot, and finishing a goal lands a green ink stamp in that slot. The page fills with stamps over the day, on the way to the intercâmbio. One region dominates every screen (on Hoje, the giant date numeral and the three visa panels); everything else sits quietly beneath it.\n\nThe material is dark, near-black paper with a faint green cast, and panels one step lighter, all taken from one fixed tonal ramp. Green ink is the single accent and it means one thing: something has been marked, is happening now, or is the action to take. The light theme is the same passport on pale paper, not a different design. Density is calm: three goals, a routine ruler, one line of writing. The focused thing lifts and the rest dims.\n\nThree voices: a big grotesque display for numerals and headings, a narrow tracked-caps face that reads like printed passport fields for labels and times, and the platform's own sans at one 17px reading size for everything the user reads or types. The craft bar is Apple's own apps (Fitness, Saúde, Lembretes). The user rejected a first, generic prototype; the system must not feel childish, cluttered, cold or like a spreadsheet.",
+    "keyCharacteristics": [
+      "One green-tinted tonal ramp (ten steps) for every neutral, mirrored for the light theme.",
+      "One accent, green stamp ink, reserved for marked, current and primary.",
+      "Visa panels with a concentric guilloche pattern and a circular stamp slot.",
+      "Giant display numerals against small tracked-caps field labels: extreme size contrast.",
+      "One 17px reading size for content and inputs.",
+      "Celebration is a single earned moment: the stamp drop."
+    ],
+    "rules": [
+      { "name": "The One Ink Rule", "body": "Green is the only hue. It marks what is done, what is now, and the one primary action; it is never decoration, never a second \"brand\" color, never a large background.", "section": "colors" },
+      { "name": "The Fixed Ramp Rule", "body": "Every neutral is a step of the t0–t9 ramp. New surfaces pick a step; they never introduce a new gray. A theme switch swaps the ramp, so components reference steps, not hex values.", "section": "colors" },
+      { "name": "The Same Passport Rule", "body": "The light theme is the same page on pale paper: same roles, same components, same motion. Only the ramp and the ink shade change.", "section": "colors" },
+      { "name": "The One Reading Size Rule", "body": "Anything the user reads as content or types is 17px system sans. Smaller sizes belong only to the narrow field voice or to clearly subordinate detail.", "section": "typography" },
+      { "name": "The Field Voice Rule", "body": "Archivo Narrow in tracked caps names a field or reads a time, like printed passport labels. It never carries a sentence and never sits above a heading as a decorative tag.", "section": "typography" },
+      { "name": "The One Giant Rule", "body": "Each screen has at most one display-size numeral; the size contrast between it and everything else is the hierarchy.", "section": "typography" },
+      { "name": "The Tonal Lift Rule", "body": "To lift something, move it one step up the ramp (panel to raised panel), as the \"agora\" row does. Do not add a drop shadow to cards.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** take every neutral from the t0–t9 ramp and reference it by role so the light theme follows automatically.",
+      "**Do** keep green ink for marked, current and primary only (One Ink Rule).",
+      "**Do** let one region dominate each screen, with one display-size numeral at most.",
+      "**Do** use Archivo Narrow tracked caps for field labels and times, and 17px system sans for anything read or typed.",
+      "**Do** make the whole row or panel the tap target, at least 44px in both directions (visa panels 84px, routine rows 54px, tabs 56px).",
+      "**Do** lift the current item one ramp step and dim past items to tertiary text.",
+      "**Do** keep the stamp drop as the one celebration, and make it simply appear under reduced motion.",
+      "**Do** use ease-out `cubic-bezier(.16,1,.3,1)` for every non-celebration movement."
+    ],
+    "donts": [
+      "**Don't** introduce a second accent hue or a new gray outside the ramp.",
+      "**Don't** put drop shadows on cards or panels; shadows belong only to floating layers.",
+      "**Don't** use tracked caps for sentences or as a decorative tag above a heading.",
+      "**Don't** fall back to a plain checkbox list for goals; goals are visa panels that get stamped.",
+      "**Don't** add confetti, bouncing or repeated celebrations; that reads as childish.",
+      "**Don't** pack screens with tables or dense grids of numbers; that reads as a spreadsheet."
+    ]
+  }
+}

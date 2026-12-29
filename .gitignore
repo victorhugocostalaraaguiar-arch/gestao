@@ -1,0 +1,15 @@
+node_modules
+dist
+
+# Segredos: nunca vão para o Git
+.env
+.env.*
+*.env
+
+# Dados pessoais: ficam só neste computador
+backups/
+referencias/
+
+# Arquivos temporários de ferramentas
+.impeccable/hook.cache.json
+*.log
