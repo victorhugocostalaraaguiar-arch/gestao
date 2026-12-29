@@ -302,8 +302,8 @@ describe("Parte 3 · Hoje", () => {
     await repositorio.salvarDia({ data: "2026-12-28", metas: [{ id: "x", titulo: "Ontem", feita: true }], rotinaFeita: [], bom: "", atualizadoEm: "" });
     const user = userEvent.setup();
     render(<App />);
-    const semana = await screen.findByLabelText(/dias carimbados nesta semana/);
-    expect(semana.getAttribute("aria-label")).toBe("1 de 7 dias carimbados nesta semana");
+    // Espera os dias da semana carregarem (antes disso a tela mostra "0 de 7").
+    expect(await screen.findByLabelText("1 de 7 dias carimbados nesta semana")).toBeTruthy();
     await user.type(await screen.findByLabelText("Meta 1 do dia"), "Algo{Enter}");
     await user.click(await screen.findByRole("button", { name: /Algo/ }));
     expect(screen.getByLabelText("2 de 7 dias carimbados nesta semana")).toBeTruthy();
