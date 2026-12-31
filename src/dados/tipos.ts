@@ -22,14 +22,27 @@ export interface Dia {
 
 export type TipoMeta = "mes" | "ano";
 
+/**
+ * De onde vem o número da meta.
+ * manual = a pessoa toca + e −. As outras contam sozinhas, só o que for do período da meta.
+ */
+export const FONTES_META = ["manual", "vendas", "vendasValor", "livros", "treinos", "deposito"] as const;
+export type FonteMeta = (typeof FONTES_META)[number];
+
 export interface Meta {
   id: string;
   tipo: TipoMeta;
   periodo: string; // "2026-12" (mês) ou "2026" (ano)
   titulo: string;
-  atual: number;
-  alvo: number;
+  atual: number; // o número manual; fica guardado mesmo quando a meta conta sozinha
+  alvo: number; // em "vendasValor", em reais
   unidade: string;
+  /** Sem fonte = manual (metas antigas). */
+  fonte?: FonteMeta;
+  /** Em "deposito": qual depósito fixo conta. */
+  depositoId?: string;
+  /** Em "treinos": dias somados à mão (ex.: corrida), além dos dias do Hevy. */
+  diasExtras?: Data[];
   criadaEm: string;
   atualizadoEm: string;
 }

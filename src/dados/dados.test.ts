@@ -68,6 +68,18 @@ describe("guardar no aparelho", () => {
   });
 });
 
+describe("metas automáticas no aparelho", () => {
+  it("trocar a fonte e voltar para manual não perde o número manual", async () => {
+    const repo = novoRepo();
+    const m = { ...exemplo.metas[0], atual: 7, alvo: 10 };
+    await repo.salvarMeta(m);
+    await repo.salvarMeta({ ...m, fonte: "livros" });
+    expect((await repo.listarMetas())[0]).toMatchObject({ fonte: "livros", atual: 7 });
+    await repo.salvarMeta({ ...m, fonte: "manual" });
+    expect((await repo.listarMetas())[0]).toMatchObject({ fonte: "manual", atual: 7 });
+  });
+});
+
 describe("atualização do banco (versão 4 → 5)", () => {
   it("não apaga nada e a gaveta da sincronização fica fora do backup", async () => {
     const nome = `v4-${++n}`;
@@ -275,6 +287,31 @@ describe("backup", () => {
     const { metaLeitura: _ml, leituraDias: _ld, ...parte3 } = exemplo;
     const lido = lerBackup(JSON.stringify({ app: "gestao", versao: 3, exportadoEm: "", dados: parte3 }));
     expect(lido.dados).toEqual({ ...parte3, metaLeitura: null, leituraDias: [] });
+  });
+
+  it("um backup da versão 4 entra sem mudar nada: as metas ficam manuais, com o mesmo número", () => {
+    const lido = lerBackup(JSON.stringify({ app: "gestao", versao: 4, exportadoEm: "", dados: exemplo }));
+    expect(lido.dados).toEqual(exemplo);
+    expect(lido.dados.metas[0]).toMatchObject({ atual: 1, alvo: 2 });
+    expect(lido.dados.metas[0].fonte).toBeUndefined();
+  });
+
+  it("metas automáticas passam pelo backup e voltam iguais", () => {
+    const d = structuredClone(exemplo);
+    d.metas.push(
+      { ...d.metas[0], id: "g2", fonte: "treinos", diasExtras: ["2026-12-02", "2026-12-09"] },
+      { ...d.metas[0], id: "g3", tipo: "ano", periodo: "2026", fonte: "deposito", depositoId: "dep-a" },
+      { ...d.metas[0], id: "g4", fonte: "vendasValor", alvo: 5000.5, unidade: "" },
+    );
+    expect(lerBackup(JSON.stringify(criarBackup(d))).dados.metas).toEqual(d.metas);
+  });
+
+  it("recusa meta com fonte desconhecida, dia extra inválido ou depósito sem escolha", () => {
+    const base = structuredClone(exemplo);
+    const com = (x: object) => JSON.stringify(criarBackup({ ...base, metas: [{ ...base.metas[0], ...x }] }));
+    expect(() => lerBackup(com({ fonte: "loteria" }))).toThrow(/metas \(item 1\)/);
+    expect(() => lerBackup(com({ fonte: "treinos", diasExtras: ["ontem"] }))).toThrow(/metas \(item 1\)/);
+    expect(() => lerBackup(com({ fonte: "deposito" }))).toThrow(/metas \(item 1\)/);
   });
 
   it("recusa meta de leitura negativa", () => {

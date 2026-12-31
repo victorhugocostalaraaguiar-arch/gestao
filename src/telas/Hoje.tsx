@@ -8,6 +8,7 @@ import { linkWhatsapp, NOMES_STATUS, paraChamar } from "../logica/clientes";
 import { guardarVenda } from "./Clientes";
 import { diasDaSemana, passaporteDaSemana, passoDe, somarDias, sugestoesDoMes } from "../logica/semana";
 import { periodoMes, SIGLAS_SEMANA } from "../logica/datas";
+import { FONTES_VAZIAS, lerFontes, valorDaMeta, type FontesDasMetas } from "../logica/metas";
 import { BotaoTema } from "../componentes/Menu";
 import { dataPassaporte, diaDaSemana, diasDesde, NOMES_SEMANA, paraData, saudacao } from "../logica/datas";
 import {
@@ -34,7 +35,9 @@ export function Hoje({ agora, tema, onTrocarTema, anotacoes, onAlternarAnotacao 
   const [metasMes, setMetasMes] = useState<Meta[]>([]);
   const [planejando, setPlanejando] = useState(false);
 
-  useEffect(() => { repositorio.listarMetas().then(setMetasMes); }, []);
+  const [fontes, setFontes] = useState<FontesDasMetas>(FONTES_VAZIAS);
+  useEffect(() => { repositorio.listarMetas().then(setMetasMes); lerFontes(repositorio).then(setFontes); }, []);
+  const valorDe = (m: Meta) => valorDaMeta(m, fontes);
 
   useEffect(() => {
     let vivo = true;
@@ -159,7 +162,7 @@ export function Hoje({ agora, tema, onTrocarTema, anotacoes, onAlternarAnotacao 
                 <li key={`vazio-${dia.metas.length + i}`}>
                   <NovaMeta
                     numero={dia.metas.length + i + 1}
-                    sugestoes={i === 0 ? sugestoesDoMes(metasMes, periodoMes(agora), dia.metas.map((m) => m.titulo)) : []}
+                    sugestoes={i === 0 ? sugestoesDoMes(metasMes, periodoMes(agora), dia.metas.map((m) => m.titulo), valorDe) : []}
                     onCriar={(t) => tentar(() => adicionarMetaDia(dia, t))}
                   />
                 </li>
@@ -173,7 +176,7 @@ export function Hoje({ agora, tema, onTrocarTema, anotacoes, onAlternarAnotacao 
                 {planejando ? "Fechar amanhã" : "Planejar amanhã"}
               </button>
             </div>
-            {planejando && <PlanoAmanha amanha={somarDias(data, 1)} sugestoes={metasMes} periodo={periodoMes(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1))} />}
+            {planejando && <PlanoAmanha amanha={somarDias(data, 1)} sugestoes={metasMes} valorDe={valorDe} periodo={periodoMes(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1))} />}
           </section>
 
           <PassaporteSemana hoje={data} diaHoje={dia} />
@@ -270,7 +273,7 @@ function NovaMeta({ numero, onCriar, sugestoes = [], quando = "hoje" }: {
 }
 
 /** As metas de amanhã, escritas na noite anterior. Ficam guardadas no dia de amanhã. */
-function PlanoAmanha({ amanha, sugestoes, periodo }: { amanha: Data; sugestoes: Meta[]; periodo: string }) {
+function PlanoAmanha({ amanha, sugestoes, valorDe, periodo }: { amanha: Data; sugestoes: Meta[]; valorDe: (m: Meta) => number; periodo: string }) {
   const avisar = useAviso();
   const [dia, setDia] = useState<Dia | null>(null);
   useEffect(() => { repositorio.lerDia(amanha).then(setDia); }, [amanha]);
@@ -293,7 +296,7 @@ function PlanoAmanha({ amanha, sugestoes, periodo }: { amanha: Data; sugestoes: 
         {dia.metas.length < LIMITE_METAS_DIA && (
           <li key={`novo-${dia.metas.length}`}>
             <NovaMeta numero={dia.metas.length + 1} quando="amanhã" onCriar={criar}
-              sugestoes={sugestoesDoMes(sugestoes, periodo, dia.metas.map((m) => m.titulo))} />
+              sugestoes={sugestoesDoMes(sugestoes, periodo, dia.metas.map((m) => m.titulo), valorDe)} />
           </li>
         )}
       </ul>

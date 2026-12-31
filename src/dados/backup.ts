@@ -1,8 +1,8 @@
 import type { Anotacao, DepositoFixo, Dia, DietaDia, Etapa, LeituraDia, Livro, MetaLeitura, NotaLivro, Refeicao, SerieTreino, ItemRotina, Lancamento, Meta, MetaSonhos, Origem, TodosOsDados, Venda } from "./tipos";
-import { LIMITE_METAS_DIA, STATUS_VENDA } from "./tipos";
+import { FONTES_META, LIMITE_METAS_DIA, STATUS_VENDA } from "./tipos";
 
-/** 1 = Parte 1 (dias, metas, rotina, anotações). 2 = + clientes e dinheiro. 3 = + etapas, leitura, treinos e dieta. 4 = + metas de leitura e páginas por dia. */
-export const VERSAO_BACKUP = 4;
+/** 1 = Parte 1 (dias, metas, rotina, anotações). 2 = + clientes e dinheiro. 3 = + etapas, leitura, treinos e dieta. 4 = + metas de leitura e páginas por dia. 5 = + metas que contam sozinhas. */
+export const VERSAO_BACKUP = 5;
 
 export interface ArquivoBackup {
   app: "gestao";
@@ -62,7 +62,23 @@ function validarMeta(v: unknown, i: number): Meta {
   if (!ehTexto(v.periodo, 7) || !periodoOk.test(v.periodo)) falha(onde);
   if (!ehTexto(v.titulo, 200) || !ehNumero(v.atual) || !ehNumero(v.alvo) || v.alvo <= 0 || v.atual < 0) falha(onde);
   if (!ehTexto(v.unidade, 30) || !ehTexto(v.criadaEm, 50) || !ehTexto(v.atualizadoEm, 50)) falha(onde);
-  return { id: v.id, tipo: v.tipo, periodo: v.periodo, titulo: v.titulo, atual: v.atual, alvo: v.alvo, unidade: v.unidade, criadaEm: v.criadaEm, atualizadoEm: v.atualizadoEm };
+  const meta: Meta = { id: v.id, tipo: v.tipo, periodo: v.periodo, titulo: v.titulo, atual: v.atual, alvo: v.alvo, unidade: v.unidade, criadaEm: v.criadaEm, atualizadoEm: v.atualizadoEm };
+  // Campos da versão 5 (opcionais: sem eles, a meta é manual, como nas versões antigas).
+  if (v.fonte !== undefined) {
+    if (!(FONTES_META as readonly unknown[]).includes(v.fonte)) falha(onde);
+    meta.fonte = v.fonte as Meta["fonte"];
+  }
+  if (v.depositoId !== undefined) {
+    if (!ehTexto(v.depositoId, 100)) falha(onde);
+    meta.depositoId = v.depositoId;
+  }
+  if (v.diasExtras !== undefined) {
+    const dias = lista(v.diasExtras, onde);
+    if (dias.length > 1000 || !dias.every((d) => ehTexto(d, 10) && RE_DATA.test(d))) falha(onde);
+    meta.diasExtras = dias as string[];
+  }
+  if (meta.fonte === "deposito" && !meta.depositoId) falha(onde);
+  return meta;
 }
 
 function validarItemRotina(v: unknown, i: number): ItemRotina {

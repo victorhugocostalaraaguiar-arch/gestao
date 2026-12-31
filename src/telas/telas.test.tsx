@@ -122,6 +122,100 @@ describe("tela Metas", () => {
     expect(meta).toMatchObject({ tipo: "mes", periodo: "2026-12", atual: 2, alvo: 2 });
   });
 
+  it("meta que já existia: continua manual, com o mesmo número, e mostra o ritmo", async () => {
+    await repositorio.salvarMeta({ id: "x", tipo: "mes", periodo: "2026-12", titulo: "Meta antiga", atual: 3, alvo: 4, unidade: "itens", criadaEm: "c", atualizadoEm: "a" });
+    location.hash = "#metas";
+    render(<App />);
+    expect(await screen.findByText("3 de 4 itens · 75%")).toBeTruthy();
+    // Em 29/12 o esperado é ≈ 3,74 de 4; com 3, está atrasado (a folga é de meio ponto).
+    expect(screen.getByText("Atrasado · faltam 1 itens para o ritmo")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Aumentar 1" })).toBeTruthy();
+  });
+
+  it("trocar para 'livros terminados' conta sozinho; voltar para manual devolve o número", async () => {
+    await repositorio.salvarMeta({ id: "x", tipo: "mes", periodo: "2026-12", titulo: "Ler", atual: 1, alvo: 2, unidade: "livros", criadaEm: "c", atualizadoEm: "a" });
+    const lido = (id: string, fimEm: string) => ({ id, titulo: id, autor: "", paginaAtual: 10, totalPaginas: 10, status: "lido" as const, fimEm, notas: [], criadoEm: "", atualizadoEm: "" });
+    await repositorio.salvarLivro(lido("L1", "2026-12-05"));
+    await repositorio.salvarLivro(lido("L2", "2026-12-20"));
+    await repositorio.salvarLivro(lido("L3", "2026-11-20"));
+    location.hash = "#metas";
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Ler. Tocar para editar/ }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "De onde vem o número" }), "livros");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("2 de 2 livros · 100%")).toBeTruthy();
+    expect(screen.getByText("Batida")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Aumentar 1" })).toBeNull();
+    expect((await repositorio.listarMetas())[0]).toMatchObject({ fonte: "livros", atual: 1 });
+
+    await user.click(screen.getByRole("button", { name: /Ler. Tocar para editar/ }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "De onde vem o número" }), "manual");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("1 de 2 livros · 50%")).toBeTruthy();
+  });
+
+  it("meta de depósito: só conta o depósito fixo escolhido (outros depósitos e vendas não)", async () => {
+    const dep = (id: string, nome: string) => ({ id, nome, valor: 10000, ativo: true, criadoEm: "", atualizadoEm: "" });
+    await repositorio.salvarDepositoFixo(dep("da", "Depósito A"));
+    await repositorio.salvarDepositoFixo(dep("db", "Depósito B"));
+    const lanc = (depositoId: string, mes: string) => ({
+      id: `dep-${depositoId}-${mes}`, tipo: "entrada" as const, valor: 10000, descricao: "Depósito", data: `${mes}-05`, pote: "sonhos" as const,
+      origem: { tipo: "deposito" as const, depositoId, mes }, criadoEm: "", atualizadoEm: "",
+    });
+    for (const l of [lanc("da", "2026-01"), lanc("da", "2026-02"), lanc("da", "2026-12"), lanc("db", "2026-03"), lanc("db", "2026-04"), lanc("db", "2026-05")]) {
+      await repositorio.salvarLancamento(l);
+    }
+    await repositorio.salvarLancamento({ id: "venda-1", tipo: "entrada", valor: 99999, descricao: "Venda", data: "2026-06-01", pote: "dividir", origem: { tipo: "venda", vendaId: "1" }, criadoEm: "", atualizadoEm: "" });
+
+    location.hash = "#metas";
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Do ano" }));
+    await user.click(await screen.findByRole("button", { name: "Criar a primeira" }));
+    await user.type(screen.getByPlaceholderText("Ex.: Ler 2 livros"), "Guardar todo mês");
+    await user.selectOptions(screen.getByRole("combobox", { name: "De onde vem o número" }), "deposito");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Qual depósito fixo conta" }), "da");
+    await user.type(screen.getByPlaceholderText("Ex.: 2"), "12");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("3 de 12 meses · 25%")).toBeTruthy();
+    expect(screen.getByText('Conta sozinha: depósito "Depósito A"')).toBeTruthy();
+  });
+
+  it("treino: soma um dia fora do Hevy; o mesmo dia não conta duas vezes", async () => {
+    const serie = (data: string) => ({ id: data, data, inicio: `${data}T07:00`, treino: "A", exercicio: "X", serie: 1, tipo: "normal", pesoKg: 10, reps: 5 });
+    await repositorio.importarSeries([serie("2026-12-01"), serie("2026-12-02"), serie("2026-11-30")]);
+    await repositorio.salvarMeta({ id: "t", tipo: "mes", periodo: "2026-12", titulo: "Treinar", atual: 0, alvo: 20, unidade: "dias", fonte: "treinos", criadaEm: "c", atualizadoEm: "a" });
+    location.hash = "#metas";
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText("2 de 20 dias · 10%")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "+ Dia fora do Hevy" }));
+    const dia = screen.getByLabelText("Dia do treino");
+    await user.clear(dia);
+    await user.type(dia, "2026-12-02");
+    await user.click(screen.getByRole("button", { name: "Somar" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/já tem treino no Hevy/);
+
+    await user.clear(dia);
+    await user.type(dia, "2026-12-05");
+    await user.click(screen.getByRole("button", { name: "Somar" }));
+    expect(await screen.findByText("3 de 20 dias · 15%")).toBeTruthy();
+    expect((await repositorio.listarMetas())[0].diasExtras).toEqual(["2026-12-05"]);
+
+    await user.click(screen.getByRole("button", { name: /Tirar o dia/ }));
+    expect(await screen.findByText("2 de 20 dias · 10%")).toBeTruthy();
+  });
+
+  it("meta em R$ de vendas pagas", async () => {
+    await repositorio.salvarMeta({ id: "r", tipo: "mes", periodo: "2026-12", titulo: "Faturar", atual: 0, alvo: 1000, unidade: "", fonte: "vendasValor", criadaEm: "c", atualizadoEm: "a" });
+    await repositorio.salvarVenda({ id: "v1", cliente: "Cliente 1", contato: "", oQue: "", valor: 25050, status: "pago", chamarEm: "", fechadoEm: "", pagoEm: "2026-12-10", criadaEm: "", atualizadoEm: "" }, null);
+    location.hash = "#metas";
+    render(<App />);
+    expect(await screen.findByText(/R\$\s?250,50 de R\$\s?1\.000,00 · 25%/)).toBeTruthy();
+  });
+
   it("não aceita alvo zero", async () => {
     location.hash = "#metas";
     const user = userEvent.setup();

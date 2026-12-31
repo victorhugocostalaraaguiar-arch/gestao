@@ -1,9 +1,9 @@
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { criarBackup, lerBackup } from "../dados/backup";
+import { criarBackup, lerBackup, VERSAO_BACKUP } from "../dados/backup";
 import { criarRepositorioLocal } from "../dados/local";
 import type { Repositorio } from "../dados/repositorio";
-import type { Livro } from "../dados/tipos";
+import type { Livro, Meta } from "../dados/tipos";
 import { lerConfig, salvarConfig } from "./config";
 import { configValida, criarGithub, ErroSincronia, type ConfigSincronia } from "./github";
 import { criarGithubFalso, gravarDireto, type GithubFalso } from "./githubFalso";
@@ -32,6 +32,45 @@ function novoGithub() {
 const paginas = async (repo: Repositorio, id: string) => (await repo.listarLivros()).find((l) => l.id === id)?.paginaAtual;
 
 afterEach(() => vi.restoreAllMocks());
+
+describe("metas automáticas e a sincronização", () => {
+  it("a fonte, o depósito escolhido e os dias fora do Hevy chegam ao outro aparelho", async () => {
+    const g = novoGithub();
+    const pc = aparelho(g);
+    await pc.s.primeira("juntar");
+    const iphone = aparelho(g);
+    await iphone.s.primeira("juntar");
+    const meta: Meta = {
+      id: "t1", tipo: "mes", periodo: "2026-12", titulo: "Treinar", atual: 2, alvo: 12, unidade: "dias",
+      fonte: "treinos", diasExtras: ["2026-12-03"], criadaEm: "c", atualizadoEm: "a1",
+    };
+    await iphone.repo.salvarMeta(meta);
+    await iphone.s.sincronizar();
+    await pc.s.sincronizar();
+    expect(await pc.repo.listarMetas()).toEqual([meta]);
+    // o PC soma uma corrida; o iPhone recebe
+    await pc.repo.salvarMeta({ ...meta, diasExtras: ["2026-12-03", "2026-12-07"], atualizadoEm: "a2" });
+    await pc.s.sincronizar();
+    await iphone.s.sincronizar();
+    expect((await iphone.repo.listarMetas())[0].diasExtras).toEqual(["2026-12-03", "2026-12-07"]);
+  });
+
+  it("um aparelho com o app antigo não estraga nada: recusa e pede para atualizar", async () => {
+    const g = novoGithub();
+    const pc = aparelho(g);
+    await pc.repo.salvarLivro(livro("a", 5));
+    await pc.s.primeira("juntar");
+    const antes = g.arquivo!.texto;
+    // Simula um arquivo gravado por uma versão mais nova do app.
+    gravarDireto(g, JSON.stringify({ ...JSON.parse(antes), versao: VERSAO_BACKUP + 1 }));
+    const depois = g.arquivo!.texto;
+    await pc.s.sincronizar();
+    expect(pc.s.estado()).toMatchObject({ tipo: "erro", erro: "arquivo" });
+    expect((pc.s.estado() as { mensagem: string }).mensagem).toMatch(/versão mais nova.*Feche e abra o app/);
+    expect(g.arquivo!.texto).toBe(depois); // não gravou por cima
+    expect(await paginas(pc.repo, "a")).toBe(5); // e não mexeu no aparelho
+  });
+});
 
 describe("primeira sincronização", () => {
   it("GitHub vazio: envia os dados deste aparelho; o outro aparelho, vazio, recebe", async () => {

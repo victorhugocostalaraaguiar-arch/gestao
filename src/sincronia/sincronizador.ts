@@ -59,7 +59,15 @@ export function criarSincronizador(o: Opcoes) {
 
   function erroParaEstado(e: unknown): Estado {
     if (e instanceof ErroSincronia) return e.tipo === "sem-internet" ? { tipo: "sem-internet" } : { tipo: "erro", erro: e.tipo, mensagem: e.message };
-    if (e instanceof ErroBackup) return { tipo: "erro", erro: "arquivo", mensagem: "O arquivo de dados no GitHub está com problema. Nada foi alterado neste aparelho." };
+    if (e instanceof ErroBackup) {
+      const maisNovo = e.message.includes("versão mais nova");
+      return {
+        tipo: "erro", erro: "arquivo",
+        mensagem: maisNovo
+          ? "O outro aparelho está com uma versão mais nova do Gestão. Feche e abra o app para atualizar. Nada foi alterado neste aparelho."
+          : "O arquivo de dados no GitHub está com problema. Nada foi alterado neste aparelho.",
+      };
+    }
     return { tipo: "erro", erro: "outro", mensagem: MSG_GENERICA }; // nunca repassa a mensagem original (não arrisca vazar nada)
   }
 

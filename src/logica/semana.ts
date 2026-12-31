@@ -26,10 +26,10 @@ export function passaporteDaSemana(hoje: Data, dias: Dia[]): Array<{ data: Data;
 }
 
 /** Metas do mês ainda não cumpridas, para virar um passo de hoje. */
-export function sugestoesDoMes(metas: Meta[], periodo: string, jaNoDia: string[]): Meta[] {
+export function sugestoesDoMes(metas: Meta[], periodo: string, jaNoDia: string[], valorDe: (m: Meta) => number = (m) => m.atual): Meta[] {
   const usados = jaNoDia.map((t) => t.toLowerCase());
   return metas
-    .filter((m) => m.tipo === "mes" && m.periodo === periodo && m.atual < m.alvo)
+    .filter((m) => m.tipo === "mes" && m.periodo === periodo && valorDe(m) < m.alvo)
     .filter((m) => !usados.some((u) => u.startsWith(m.titulo.toLowerCase())))
     .sort((a, b) => a.criadaEm.localeCompare(b.criadaEm));
 }

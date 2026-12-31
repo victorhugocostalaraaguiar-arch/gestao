@@ -575,3 +575,18 @@ a.botao.principal-btn, a.botao.principal-btn:visited { color: var(--tinta-texto)
 .lista-conflitos .segmento small { font-size: 12px; font-weight: 400; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--texto-2); }
 .form .texto-2 { margin: 0; color: var(--texto-2); }
 body:has(.aviso-sincronia) main { padding-top: 64px; }
+
+/* ---------- Metas: ritmo e fonte ---------- */
+.meta-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.ritmo { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font: 700 12px/1 var(--campo); letter-spacing: .1em; text-transform: uppercase; background: var(--painel-2); color: var(--texto-2); }
+.ritmo.no-ritmo, .ritmo.adiantado, .ritmo.batida { color: var(--tinta); background: var(--tinta-fundo); }
+.ritmo.atrasado, .ritmo.nao-batida { color: var(--alerta); }
+.fonte-meta { font-size: 13px; color: var(--texto-3); }
+.dias-extras { display: grid; gap: 8px; margin-top: 10px; justify-items: start; }
+.dias-extras ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dias-extras li { display: inline-flex; align-items: center; gap: 2px; padding-left: 10px; border-radius: 999px; background: var(--painel-2); font: 600 13px/1 var(--campo); letter-spacing: .06em; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.dias-extras li button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: none; color: var(--texto-3); }
+.dias-extras li button svg { width: 14px; height: 14px; }
+.dias-extras .texto-botao { padding: 0; min-height: 36px; }
+.somar-dia { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.somar-dia .entrada { flex: 1 1 160px; min-height: 44px; }

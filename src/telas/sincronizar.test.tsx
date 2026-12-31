@@ -65,6 +65,7 @@ describe("Ajustes · sincronizar", () => {
     expect(g.arquivo).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Baixar backup deste aparelho" }));
+    await screen.findByRole("button", { name: "Backup baixado ✓" });
     expect(baixados).toEqual(["gestao-backup-2026-12-31.json"]);
     expect((botao as HTMLButtonElement).disabled).toBe(false);
     await user.click(botao);
@@ -96,9 +97,11 @@ describe("Ajustes · sincronizar", () => {
     await ligar(user);
     await user.click(await screen.findByRole("radio", { name: /Ficar com os deste aparelho/ }));
     await user.click(screen.getByRole("button", { name: "Baixar backup deste aparelho" }));
+    await screen.findByRole("button", { name: "Backup baixado ✓" });
     const botao = screen.getByRole("button", { name: "Sincronizar" }) as HTMLButtonElement;
     expect(botao.disabled).toBe(true);
     await user.click(screen.getByRole("button", { name: "Baixar cópia do GitHub" }));
+    await screen.findByRole("button", { name: "Cópia baixada ✓" });
     expect(baixados).toEqual(["gestao-backup-2026-12-31.json", "gestao-backup-github-2026-12-31.json"]);
     expect(botao.disabled).toBe(false);
     await user.click(botao);
@@ -151,6 +154,7 @@ describe("Ajustes · importar backup", () => {
     const escolher = screen.getByRole("button", { name: "Escolher arquivo" }) as HTMLButtonElement;
     expect(escolher.disabled).toBe(true);
     await user.click(screen.getByRole("button", { name: "Baixar backup deste aparelho" }));
+    await screen.findByRole("button", { name: "Backup baixado ✓" });
     expect(baixados).toHaveLength(1);
     expect(escolher.disabled).toBe(false);
   });
