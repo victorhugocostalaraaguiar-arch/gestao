@@ -193,6 +193,22 @@ export interface LeituraDia {
   atualizadoEm: string;
 }
 
+// ---------- Sincronização ----------
+
+/** Como os dados estavam no GitHub da última vez que este aparelho juntou. Fica fora do backup. */
+export interface EstadoSincronia {
+  base: TodosOsDados;
+  sha: string | null; // versão do arquivo no GitHub
+  em: string; // ISO
+}
+
+/** Uma gravação feita pela sincronização: "antes" é o que precisa estar lá para ela valer. */
+export interface MudancaGuardada {
+  chave: string; // "<gaveta>/<chave>"
+  antes: unknown; // undefined = não existia
+  depois: unknown; // undefined = apagar
+}
+
 export interface TodosOsDados {
   dias: Dia[];
   metas: Meta[];

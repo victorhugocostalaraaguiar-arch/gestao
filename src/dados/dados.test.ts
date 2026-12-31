@@ -68,6 +68,55 @@ describe("guardar no aparelho", () => {
   });
 });
 
+describe("atualização do banco (versão 4 → 5)", () => {
+  it("não apaga nada e a gaveta da sincronização fica fora do backup", async () => {
+    const nome = `v4-${++n}`;
+    // Cria o banco exatamente como a versão 4 criava, com dados dentro.
+    const v4 = await openDB(nome, 4, {
+      upgrade(d) {
+        for (const l of ["metas", "anotacoes", "vendas", "lancamentos", "depositosFixos", "etapas", "livros", "series", "refeicoes"]) d.createObjectStore(l, { keyPath: "id" });
+        for (const l of ["dias", "dietaDias", "leituraDias"]) d.createObjectStore(l, { keyPath: "data" });
+        d.createObjectStore("rotina", { keyPath: "id" }).createIndex("porDia", "diaSemana");
+        d.createObjectStore("config");
+      },
+    });
+    await v4.put("livros", exemplo.livros[0]);
+    await v4.put("leituraDias", exemplo.leituraDias[0]);
+    await v4.put("config", exemplo.metaLeitura!, "metaLeitura");
+    v4.close();
+    const repo = criarRepositorioLocal(nome); // abre na versão 5
+    const tudo = await repo.lerTudo();
+    expect(tudo.livros).toEqual(exemplo.livros);
+    expect(tudo.leituraDias).toEqual(exemplo.leituraDias);
+    expect(tudo.metaLeitura).toEqual(exemplo.metaLeitura);
+    expect(await repo.lerSincronia()).toBeNull();
+    await repo.salvarSincronia({ base: exemplo, sha: "abc", em: "2026-12-31T00:00:00.000Z" });
+    expect(await repo.lerSincronia()).toMatchObject({ sha: "abc" });
+    expect(JSON.stringify(criarBackup(await repo.lerTudo()))).not.toContain('"sha"');
+    expect(await repo.estaVazio()).toBe(false);
+    // importar um backup não apaga o estado da sincronização
+    await repo.substituirTudo(vazio);
+    expect(await repo.lerSincronia()).not.toBeNull();
+  });
+
+  it("aplicarMudancas não grava nada se algum item mudou no meio", async () => {
+    const repo = novoRepo();
+    await repo.substituirTudo(exemplo);
+    const atual = exemplo.livros[0];
+    await expect(repo.aplicarMudancas([
+      { chave: "refeicoes/novo", antes: undefined, depois: { ...exemplo.refeicoes[0], id: "novo" } },
+      { chave: "livros/b1", antes: { ...atual, paginaAtual: 999 }, depois: { ...atual, paginaAtual: 41 } },
+    ])).rejects.toThrow(/mudou durante a sincronização/);
+    expect(await repo.listarRefeicoes()).toHaveLength(1); // nada entrou
+    await repo.aplicarMudancas([
+      { chave: "livros/b1", antes: atual, depois: { ...atual, paginaAtual: 41 } },
+      { chave: "config/metaLeitura", antes: exemplo.metaLeitura, depois: undefined },
+    ]);
+    expect((await repo.listarLivros())[0].paginaAtual).toBe(41);
+    expect(await repo.lerMetaLeitura()).toBeNull();
+  });
+});
+
 describe("atualização do banco (versão 3 → 4)", () => {
   it("não apaga nada da versão 3 e já guarda as metas de leitura", async () => {
     const nome = `v3-${++n}`;

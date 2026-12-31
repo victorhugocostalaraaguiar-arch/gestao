@@ -4,6 +4,7 @@ import { criarBackup, ErroBackup, lerBackup, nomeArquivoBackup } from "../dados/
 import { useAviso } from "../componentes/Aviso";
 import { dataPassaporte, diasDesde, paraData } from "../logica/datas";
 import { entregarArquivo } from "../logica/arquivo";
+import { Sincronizar } from "./Sincronizar";
 import { lerUltimoBackup, marcarBackup, type Tema } from "../logica/preferencias";
 
 export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
@@ -17,23 +18,27 @@ export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
   const [ultimo, setUltimo] = useState(lerUltimoBackup);
   const [persistente, setPersistente] = useState<boolean | null>(null);
   const [erro, setErro] = useState("");
+  /** Importar troca os dados deste aparelho: antes, a pessoa baixa um backup do que está aqui. */
+  const [preparandoImportar, setPreparandoImportar] = useState(false);
+  const [backupAntesDeImportar, setBackupAntesDeImportar] = useState(false);
 
   useEffect(() => { navigator.storage?.persisted?.().then(setPersistente); }, []);
 
-  async function exportar() {
+  async function exportar(): Promise<boolean> {
     setErro("");
     try {
       const texto = JSON.stringify(criarBackup(await repositorio.lerTudo()), null, 2);
       const file = new File([texto], nomeArquivoBackup(), { type: "application/json" });
       // No iPhone abre o menu de compartilhar (salvar em Arquivos / iCloud Drive); no computador, baixa.
       const r = await entregarArquivo(file, "Backup do Gestão");
-      if (r === "cancelado") return;
+      if (r === "cancelado") return false;
       marcarBackup();
       setUltimo(lerUltimoBackup());
       avisar(r === "baixado" ? "Backup baixado. Ele está na pasta Downloads." : "Backup salvo.");
-    } catch (e) {
-      console.error("Erro ao exportar o backup:", e);
+      return true;
+    } catch {
       setErro("Não consegui criar o backup. Tente de novo.");
+      return false;
     }
   }
 
@@ -49,6 +54,8 @@ export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
       );
       if (!ok) return;
       await repositorio.substituirTudo(d);
+      setPreparandoImportar(false);
+      setBackupAntesDeImportar(false);
       onDadosTrocados();
       avisar("Backup importado.");
     } catch (e) {
@@ -78,16 +85,33 @@ export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
             : <>Você ainda <strong>não fez nenhum backup</strong>.</>}
         </p>
         <p className="aviso-dados">
-          Seus dados ficam só neste aparelho. O iPhone e o computador não se sincronizam sozinhos:
-          para levar os dados de um para o outro, exporte aqui e importe lá. Faça um backup toda semana.
+          Seus dados ficam neste aparelho. Para levar de um aparelho para o outro, ligue a sincronização abaixo
+          ou exporte aqui e importe lá. Faça um backup toda semana.
         </p>
         <div className="botoes">
           <button className="botao principal-btn largo" onClick={exportar}>Exportar backup</button>
-          <button className="botao largo" onClick={() => arquivo.current?.click()}>Importar backup</button>
+          <button className="botao largo" onClick={() => { setPreparandoImportar(!preparandoImportar); setBackupAntesDeImportar(false); }}>Importar backup</button>
         </div>
+        {preparandoImportar && (
+          <ol className="passos" aria-label="Importar backup">
+            <li className={backupAntesDeImportar ? "feito" : ""}>
+              <span>Importar troca tudo o que está neste aparelho. Antes, baixe um backup do que está aqui.</span>
+              <button className="botao" onClick={async () => { if (await exportar()) setBackupAntesDeImportar(true); }}>
+                {backupAntesDeImportar ? "Backup baixado ✓" : "Baixar backup deste aparelho"}
+              </button>
+            </li>
+            <li>
+              <span>Depois, escolha o arquivo do backup que vai entrar.</span>
+              <button className="botao principal-btn" disabled={!backupAntesDeImportar} onClick={() => arquivo.current?.click()}>Escolher arquivo</button>
+            </li>
+          </ol>
+        )}
         <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => importar(e.target.files?.[0])} />
         {erro && <p className="erro" role="alert">{erro}</p>}
       </div>
+
+      <div className="cabeca"><h2>Sincronizar entre aparelhos</h2></div>
+      <Sincronizar />
 
       <div className="cabeca"><h2>Sobre os dados</h2></div>
       <div className="painel bloco">

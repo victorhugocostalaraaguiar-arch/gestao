@@ -1,3 +1,4 @@
+import type { EstadoSincronia, MudancaGuardada } from "./tipos";
 import type { Anotacao, Data, DepositoFixo, Dia, DietaDia, Etapa, ItemRotina, Lancamento, LeituraDia, Livro, Meta, MetaLeitura, MetaSonhos, Refeicao, SerieTreino, TodosOsDados, Venda } from "./tipos";
 
 /**
@@ -80,6 +81,16 @@ export interface Repositorio {
   lerTudo(): Promise<TodosOsDados>;
   /** Substitui tudo de uma vez (usado ao importar backup). Ou grava tudo, ou nada. */
   substituirTudo(dados: TodosOsDados): Promise<void>;
+  /** Estado da sincronização (fora do backup). null = nunca sincronizou. */
+  lerSincronia(): Promise<EstadoSincronia | null>;
+  salvarSincronia(e: EstadoSincronia): Promise<void>;
+  apagarSincronia(): Promise<void>;
+  /**
+   * Grava as mudanças que vieram de outro aparelho, numa só transação.
+   * Se algum item mudou aqui enquanto isso (não está mais como "antes"), não grava nada e lança ErroConcorrencia.
+   */
+  aplicarMudancas(mudancas: MudancaGuardada[]): Promise<void>;
+
   /** true se ainda não há nenhum dado (primeiro uso). */
   estaVazio(): Promise<boolean>;
 }

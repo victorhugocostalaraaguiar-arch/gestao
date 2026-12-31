@@ -1,4 +1,6 @@
 // Entregar um arquivo gerado pelo app (backup) para a pessoa guardar.
+import { criarBackup } from "../dados/backup";
+import type { TodosOsDados } from "../dados/tipos";
 
 /** Celular ou tablet: lá o menu de compartilhar é o jeito de salvar em Arquivos / iCloud Drive. */
 export function ehCelular(nav: Navigator = navigator): boolean {
@@ -32,4 +34,10 @@ export async function entregarArquivo(file: File, titulo: string, nav: Navigator
   }
   baixar(file);
   return "baixado";
+}
+
+/** Entrega um arquivo de backup com estes dados. "cancelado" se a pessoa fechou o menu sem salvar. */
+export function baixarBackup(dados: TodosOsDados, nome: string, titulo = "Backup do Gestão") {
+  const file = new File([JSON.stringify(criarBackup(dados), null, 2)], nome, { type: "application/json" });
+  return entregarArquivo(file, titulo);
 }

@@ -2,6 +2,10 @@ import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { Repositorio } from "./repositorio";
 import type { Anotacao, Data, DepositoFixo, Dia, DietaDia, Etapa, Livro, Refeicao, SerieTreino, ItemRotina, Lancamento, LeituraDia, Meta, MetaLeitura, MetaSonhos, TodosOsDados, Venda } from "./tipos";
 import { diaVazio } from "../logica/dia";
+import { igual } from "./igual";
+import type { EstadoSincronia } from "./tipos";
+
+export class ErroConcorrencia extends Error {}
 
 // Guarda os dados no próprio aparelho, no banco interno do navegador (IndexedDB).
 
@@ -23,16 +27,21 @@ interface Esquema extends DBSchema {
   dietaDias: { key: string; value: DietaDia };
   // versão 4
   leituraDias: { key: string; value: LeituraDia };
+  // versão 5 (fora do backup)
+  sincronia: { key: string; value: EstadoSincronia };
 }
 
 const LOJAS = ["dias", "metas", "rotina", "anotacoes", "vendas", "lancamentos", "depositosFixos", "config", "etapas", "livros", "series", "refeicoes", "dietaDias", "leituraDias"] as const;
 const CHAVE_META = "metaSonhos";
 const CHAVE_META_LEITURA = "metaLeitura";
+const CHAVE_SINCRONIA = "estado";
+/** Gavetas que a sincronização pode gravar ("config" guarda as metas únicas). */
+const GAVETAS_SINCRONIZADAS = new Set<string>(LOJAS);
 
 export function criarRepositorioLocal(nomeBanco = "gestao"): Repositorio {
   let banco: Promise<IDBPDatabase<Esquema>> | null = null;
   const db = () =>
-    (banco ??= openDB<Esquema>(nomeBanco, 4, {
+    (banco ??= openDB<Esquema>(nomeBanco, 5, {
       // Cada versão só ACRESCENTA gavetas. Nada que já existe é apagado.
       upgrade(d, versaoAntiga) {
         if (versaoAntiga < 1) {
@@ -56,6 +65,9 @@ export function criarRepositorioLocal(nomeBanco = "gestao"): Repositorio {
         }
         if (versaoAntiga < 4) {
           d.createObjectStore("leituraDias", { keyPath: "data" });
+        }
+        if (versaoAntiga < 5) {
+          d.createObjectStore("sincronia");
         }
       },
     }));
@@ -266,6 +278,43 @@ export function criarRepositorioLocal(nomeBanco = "gestao"): Repositorio {
       if (dados.metaLeitura) ops.push(tx.objectStore("config").put(dados.metaLeitura, CHAVE_META_LEITURA));
       ops.push(tx.done);
       await Promise.all(ops);
+    },
+
+    async lerSincronia() {
+      return (await (await db()).get("sincronia", CHAVE_SINCRONIA)) ?? null;
+    },
+    async salvarSincronia(e) {
+      await (await db()).put("sincronia", e, CHAVE_SINCRONIA);
+    },
+    async apagarSincronia() {
+      await (await db()).delete("sincronia", CHAVE_SINCRONIA);
+    },
+    async aplicarMudancas(mudancas) {
+      if (!mudancas.length) return;
+      const alvos = mudancas.map((m) => {
+        const i = m.chave.indexOf("/");
+        const gaveta = m.chave.slice(0, i) as (typeof LOJAS)[number];
+        if (!GAVETAS_SINCRONIZADAS.has(gaveta)) throw new Error("Gaveta desconhecida na sincronização.");
+        return { ...m, gaveta, chave: m.chave.slice(i + 1) };
+      });
+      const tx = (await db()).transaction([...new Set(alvos.map((a) => a.gaveta))], "readwrite");
+      try {
+        for (const a of alvos) {
+          const atual = await tx.objectStore(a.gaveta).get(a.chave);
+          if (!igual(atual, a.antes)) throw new ErroConcorrencia("Um item mudou durante a sincronização.");
+        }
+        for (const a of alvos) {
+          const loja = tx.objectStore(a.gaveta);
+          if (a.depois === undefined) await loja.delete(a.chave);
+          else if (a.gaveta === "config") await loja.put(a.depois as never, a.chave);
+          else await loja.put(a.depois as never);
+        }
+        await tx.done;
+      } catch (e) {
+        try { tx.abort(); } catch { /* já terminou */ }
+        await tx.done.catch(() => {});
+        throw e;
+      }
     },
 
     async estaVazio() {

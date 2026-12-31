@@ -8,6 +8,8 @@ import { Menu, type Aba } from "./componentes/Menu";
 import { agoraIso, novoId } from "./logica/dia";
 import { aplicarTema, lerPrimeiroUso, lerTema, type Tema } from "./logica/preferencias";
 import { useAgora } from "./logica/useAgora";
+import { Conflitos } from "./componentes/Conflitos";
+import { ligarSincronizacaoAutomatica, sincronizador } from "./sincronia";
 import { Ajustes } from "./telas/Ajustes";
 import { Clientes } from "./telas/Clientes";
 import { Dinheiro } from "./telas/Dinheiro";
@@ -67,8 +69,11 @@ function Conteudo() {
 
   // Primeiro uso: cria a rotina de férias (sábado livre) e pede armazenamento permanente.
   useEffect(() => {
-    prepararPrimeiroUso().then(() => setPronto(true));
+    prepararPrimeiroUso().then(() => { setPronto(true); ligarSincronizacaoAutomatica(); });
   }, []);
+
+  // Quando a sincronização traz mudanças do outro aparelho, as telas recarregam.
+  useEffect(() => sincronizador.aoMudarDados(() => setVersao((v) => v + 1)), []);
 
   useEffect(() => { repositorio.listarAnotacoes().then(setAnotacoes); }, [versao]);
 
@@ -92,6 +97,7 @@ function Conteudo() {
 
   return (
     <>
+      <Conflitos />
       <Menu atual={rota.aba} tema={tema} onTrocarTema={() => trocarTema(tema === "escuro" ? "claro" : "escuro")} />
       {pronto && (
         <div key={versao} style={{ display: "contents" }}>
