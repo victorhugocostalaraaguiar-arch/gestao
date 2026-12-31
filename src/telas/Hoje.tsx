@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { repositorio } from "../dados";
 import { LIMITE_METAS_DIA, type Anotacao, type Data, type Dia, type ItemRotina, type Meta, type Venda } from "../dados/tipos";
-import { Carimbo, giroDe } from "../componentes/Carimbo";
+import { giroDe } from "../componentes/Carimbo";
 import { useAviso } from "../componentes/Aviso";
 import { IconeVisto, IconeWhats, IconeX } from "../componentes/Icones";
 import { linkWhatsapp, NOMES_STATUS, paraChamar } from "../logica/clientes";
@@ -9,8 +9,10 @@ import { guardarVenda } from "./Clientes";
 import { diasDaSemana, passaporteDaSemana, passoDe, somarDias, sugestoesDoMes } from "../logica/semana";
 import { periodoMes, SIGLAS_SEMANA } from "../logica/datas";
 import { FONTES_VAZIAS, lerFontes, valorDaMeta, type FontesDasMetas } from "../logica/metas";
+import { lerViagem } from "../logica/viagem";
+import { CartaoPassagem } from "../componentes/CartaoPassagem";
 import { BotaoTema } from "../componentes/Menu";
-import { dataPassaporte, diaDaSemana, diasDesde, NOMES_SEMANA, paraData, saudacao } from "../logica/datas";
+import { dataPassaporte, diaDaSemana, diasDesde, NOMES_SEMANA, nomeMes, paraData, saudacao } from "../logica/datas";
 import {
   adicionarMetaDia, agoraIso, alternarMetaDia, alternarRotina, editarMetaDia, ErroRegra,
   indiceAgora, progressoDoDia, removerMetaDia, rotinaDoDia,
@@ -36,6 +38,7 @@ export function Hoje({ agora, tema, onTrocarTema, anotacoes, onAlternarAnotacao 
   const [planejando, setPlanejando] = useState(false);
 
   const [fontes, setFontes] = useState<FontesDasMetas>(FONTES_VAZIAS);
+  const [viagem] = useState(lerViagem);
   useEffect(() => { repositorio.listarMetas().then(setMetasMes); lerFontes(repositorio).then(setFontes); }, []);
   const valorDe = (m: Meta) => valorDaMeta(m, fontes);
 
@@ -106,18 +109,19 @@ export function Hoje({ agora, tema, onTrocarTema, anotacoes, onAlternarAnotacao 
               <span className="nome-app">Gestão<i>.</i></span>
               <BotaoTema tema={tema} onTrocar={onTrocarTema} />
             </div>
+            {viagem && <CartaoPassagem viagem={viagem} hoje={agora} />}
             <div className="topo">
-              <div className="dia" aria-hidden="true">{agora.getDate()}</div>
-              <div className="lado">
-                <b>{saudacao(agora.getHours())}</b>
-                <span>{semana} · {dataPassaporte(data)}</span>
-              </div>
-              {dia.metas.length > 0 && (
-                <div className="conta" aria-label={`${feitas} de ${dia.metas.length} metas carimbadas`}>
-                  <strong key={feitas} className={feitas ? "sobe" : ""}>{feitas}/{dia.metas.length}</strong>
-                  <span className="rotulo">carimbos</span>
-                </div>
-              )}
+              <p className="data-hoje">
+                {saudacao(agora.getHours())} · <span className="maiuscula">{semana}</span>, {agora.getDate()} de {nomeMes(agora.getMonth() + 1)}
+              </p>
+              <h1 className="titulo-hoje">
+                Metas de hoje
+                {dia.metas.length > 0 && (
+                  <span className="conta" aria-label={`${feitas} de ${dia.metas.length} metas carimbadas`}>
+                    {" · "}<strong key={feitas} className={feitas ? "sobe" : ""}>{feitas} de {dia.metas.length}</strong>
+                  </span>
+                )}
+              </h1>
             </div>
             <div className="progresso">
               <div className="barra" role="progressbar" aria-label="Progresso do dia" aria-valuemin={0} aria-valuemax={100} aria-valuenow={prog.porcento}>
@@ -152,7 +156,9 @@ export function Hoje({ agora, tema, onTrocarTema, anotacoes, onAlternarAnotacao 
                     <button className={`visto ${m.feita ? "feito" : ""} ${recemCarimbada === m.id ? "tinta" : ""}`} aria-pressed={m.feita} onClick={() => carimbar(m.id)}>
                       <p>{m.titulo}</p>
                       <span className="slot" aria-hidden="true">
-                        {m.feita ? <Carimbo giro={giroDe(m.id)} data={dataPassaporte(data).slice(0, 5)} cai={recemCarimbada === m.id} /> : "carimbar"}
+                        {m.feita
+                          ? <span className={`selo-feito ${recemCarimbada === m.id ? "cai" : ""}`} style={{ "--giro": `${giroDe(m.id) / 2}deg` } as React.CSSProperties}>Feito</span>
+                          : <span className="caixa" />}
                       </span>
                     </button>
                   </li>
@@ -313,7 +319,7 @@ function PassaporteSemana({ hoje, diaHoje }: { hoje: Data; diaHoje: Dia }) {
   const carimbados = espacos.filter((e) => e.estado === "carimbado").length;
   return (
     <section className="semana-sec" aria-labelledby="t-semana">
-      <div className="cabeca"><h2 id="t-semana">Passaporte da semana</h2></div>
+      <div className="cabeca"><h2 id="t-semana">Carimbos da semana</h2></div>
       <ol className="painel semana" aria-label={`${carimbados} de 7 dias carimbados nesta semana`}>
         {espacos.map((e) => {
           const ds = diaDaSemana(e.data);
@@ -322,7 +328,7 @@ function PassaporteSemana({ hoje, diaHoje }: { hoje: Data; diaHoje: Dia }) {
               aria-label={`${NOMES_SEMANA[ds]} ${dataPassaporte(e.data).slice(0, 5)}: ${e.estado === "carimbado" ? "carimbado" : e.estado === "futuro" ? "ainda vai chegar" : "sem carimbo"}`}>
               <span className="sigla" aria-hidden="true">{SIGLAS_SEMANA[ds]}</span>
               <span className="casa" aria-hidden="true">
-                {e.estado === "carimbado" ? <Carimbo giro={giroDe(e.data)} texto="" data={e.data.slice(8, 10)} /> : <i>{e.data.slice(8, 10)}</i>}
+                {Number(e.data.slice(8, 10))}
               </span>
             </li>
           );

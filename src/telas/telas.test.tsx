@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { repositorio } from "../dados";
 import type { ItemRotina, TodosOsDados } from "../dados/tipos";
+import { criarBackup } from "../dados/backup";
+import { lerViagem, salvarViagem } from "../logica/viagem";
 
 const VAZIO: TodosOsDados = { dias: [], metas: [], rotina: [], anotacoes: [], vendas: [], lancamentos: [], depositosFixos: [], metaSonhos: null, etapas: [], livros: [], series: [], refeicoes: [], dietaDias: [], metaLeitura: null, leituraDias: [] };
 
@@ -27,6 +29,58 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+
+describe("tema Viagem", () => {
+  afterEach(() => localStorage.removeItem("gestao:viagem"));
+
+  it("sem viagem guardada, o Hoje não mostra o cartão de passagem", async () => {
+    render(<App />);
+    await screen.findByLabelText("Meta 1 do dia");
+    expect(screen.queryByRole("region", { name: /^Viagem:/ })).toBeNull();
+  });
+
+  it("com a viagem guardada no aparelho, mostra o cartão e conta os meses sozinho", async () => {
+    salvarViagem({ origem: "Lugar A", destino: "Lugar B", embarque: "2030-03" });
+    render(<App />);
+    const cartao = await screen.findByRole("region", { name: /^Viagem:/ });
+    expect(within(cartao).getByText("Lugar A")).toBeTruthy();
+    expect(within(cartao).getByText("Lugar B")).toBeTruthy();
+    expect(within(cartao).getByText("Embarque: março 2030")).toBeTruthy();
+    expect(within(cartao).getByText("faltam 39 meses")).toBeTruthy(); // 29/12/2026 → março/2030
+  });
+
+  it("Ajustes: guarda a viagem só no aparelho (fora do backup) e dá para tirar", async () => {
+    location.hash = "#ajustes";
+    const user = userEvent.setup();
+    render(<App />);
+    const form = await screen.findByRole("form", { name: "Sua viagem" });
+    await user.type(within(form).getByPlaceholderText("Ex.: Portugal"), "Lugar B");
+    await user.click(within(form).getByRole("button", { name: "Guardar viagem" }));
+    expect(within(form).getByRole("alert").textContent).toMatch(/mês do embarque/);
+    fireEvent.change(within(form).getByLabelText("Mês do embarque"), { target: { value: "2030-03" } });
+    await user.click(within(form).getByRole("button", { name: "Guardar viagem" }));
+    expect(lerViagem()).toEqual({ origem: "Brasil", destino: "Lugar B", embarque: "2030-03" });
+    expect(JSON.stringify(criarBackup(await repositorio.lerTudo()))).not.toContain("Lugar B");
+    await user.click(within(form).getByRole("button", { name: "Tirar do Hoje" }));
+    expect(lerViagem()).toBeNull();
+  });
+
+  it("meta do dia feita ganha o selo FEITO; continua tudo no Hoje", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(await screen.findByLabelText("Meta 1 do dia"), "Ler 6 páginas{Enter}");
+    const meta = await screen.findByRole("button", { name: /Ler 6 páginas/ });
+    await user.click(meta);
+    expect(meta.getAttribute("aria-pressed")).toBe("true");
+    expect(within(meta).getByText("Feito")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Metas de hoje/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Carimbos da semana" })).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Progresso do dia" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Planejar amanhã" })).toBeTruthy();
+    expect(screen.getByLabelText("O que vivi de bom hoje")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Rotina de/ })).toBeTruthy();
+  });
 });
 
 describe("tela Hoje", () => {

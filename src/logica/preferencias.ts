@@ -20,7 +20,7 @@ export function lerTema(): Tema {
 export function aplicarTema(tema: Tema) {
   gravar(CHAVE_TEMA, tema);
   document.documentElement.dataset.tema = tema;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "escuro" ? "#0c0d0c" : "#f3f4ef");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "escuro" ? "#0a1b33" : "#eef3fa");
 }
 
 export function lerUltimoBackup(): string | null {

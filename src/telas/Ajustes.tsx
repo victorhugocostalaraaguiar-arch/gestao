@@ -5,6 +5,7 @@ import { useAviso } from "../componentes/Aviso";
 import { dataPassaporte, diasDesde, paraData } from "../logica/datas";
 import { entregarArquivo } from "../logica/arquivo";
 import { Sincronizar } from "./Sincronizar";
+import { apagarViagem, lerViagem, salvarViagem, viagemValida, type Viagem } from "../logica/viagem";
 import { lerUltimoBackup, marcarBackup, type Tema } from "../logica/preferencias";
 
 export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
@@ -77,6 +78,9 @@ export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
         <button aria-pressed={tema === "claro"} onClick={() => onTema("claro")}>Claro</button>
       </div>
 
+      <div className="cabeca"><h2>Sua viagem</h2></div>
+      <SuaViagem />
+
       <div className="cabeca"><h2>Backup</h2></div>
       <div className="painel bloco">
         <p>
@@ -122,5 +126,54 @@ export function Ajustes({ agora, tema, onTema, onDadosTrocados }: {
         </p>
       </div>
     </main>
+  );
+}
+
+/** "Sua viagem": fica só neste aparelho, como o tema (não vai para o backup nem para a sincronização). */
+function SuaViagem() {
+  const avisar = useAviso();
+  const [salva, setSalva] = useState<Viagem | null>(lerViagem);
+  const [origem, setOrigem] = useState(salva?.origem ?? "Brasil");
+  const [destino, setDestino] = useState(salva?.destino ?? "");
+  const [embarque, setEmbarque] = useState(salva?.embarque ?? "");
+  const [erro, setErro] = useState("");
+
+  function guardar(e: React.FormEvent) {
+    e.preventDefault();
+    const v = { origem: origem.trim(), destino: destino.trim(), embarque };
+    if (!viagemValida(v)) return setErro("Preencha de onde, para onde e o mês do embarque.");
+    salvarViagem(v);
+    setSalva(v);
+    setErro("");
+    avisar("Viagem guardada. Ela aparece no topo do Hoje.");
+  }
+  function tirar() {
+    apagarViagem();
+    setSalva(null);
+    setDestino("");
+    setEmbarque("");
+    avisar("Viagem tirada do Hoje.");
+  }
+
+  return (
+    <form className="painel form" onSubmit={guardar} aria-label="Sua viagem">
+      <p className="aviso-dados">Aparece como um cartão de passagem no topo do Hoje, com quantos meses faltam. Fica só neste aparelho: preencha também no outro.</p>
+      <div className="linha-form">
+        <label><span className="rotulo">Você está em</span>
+          <input className="entrada" value={origem} onChange={(e) => setOrigem(e.target.value)} maxLength={40} />
+        </label>
+        <label><span className="rotulo">Destino</span>
+          <input className="entrada" value={destino} onChange={(e) => setDestino(e.target.value)} maxLength={40} placeholder="Ex.: Portugal" />
+        </label>
+      </div>
+      <label><span className="rotulo">Mês do embarque</span>
+        <input className="entrada" type="month" value={embarque} onChange={(e) => setEmbarque(e.target.value)} />
+      </label>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <div className="botoes">
+        <button type="submit" className="botao principal-btn largo">Guardar viagem</button>
+        {salva && <button type="button" className="botao" onClick={tirar}>Tirar do Hoje</button>}
+      </div>
+    </form>
   );
 }
